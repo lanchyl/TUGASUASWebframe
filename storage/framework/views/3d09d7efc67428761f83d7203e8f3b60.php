@@ -116,7 +116,7 @@
                                             class="h-9 w-9 inline-flex items-center justify-center text-stone-600 hover:bg-stone-100 hover:text-orange-600 disabled:opacity-40 disabled:hover:bg-transparent transition">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
                                     </button>
-                                    <input type="number" name="qty" value="1" min="1" max="50" <?php if(!$isAvailable): echo 'disabled'; endif; ?>
+                                    <input type="number" name="qty" value="0" min="0" max="50" <?php if(!$isAvailable): echo 'disabled'; endif; ?>
                                            class="w-10 h-9 text-center text-sm font-semibold bg-transparent focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
                                     <button type="button" onclick="stepQty(this, 1)" <?php if(!$isAvailable): echo 'disabled'; endif; ?>
                                             class="h-9 w-9 inline-flex items-center justify-center text-stone-600 hover:bg-stone-100 hover:text-orange-600 disabled:opacity-40 disabled:hover:bg-transparent transition">
@@ -150,7 +150,7 @@
         function stepQty(btn, delta) {
             const wrap = btn.parentElement;
             const input = wrap.querySelector('input[name="qty"]');
-            const next = Math.max(1, Math.min(50, (parseInt(input.value, 10) || 1) + delta));
+            const next = Math.max(0, Math.min(50, (parseInt(input.value, 10) || 0) + delta));
             input.value = next;
         }
 

@@ -9,6 +9,7 @@ Route::get('/menu/{table?}', [UmkmPreviewController::class, 'showMenu'])->name('
 Route::post('/cart/add', [UmkmPreviewController::class, 'addToCart'])->name('cart.add');
 Route::get('/cart', [UmkmPreviewController::class, 'cart'])->name('cart.index');
 Route::post('/checkout', [UmkmPreviewController::class, 'checkout'])->name('checkout.store');
+Route::get('/invoice/{code}', [UmkmPreviewController::class, 'invoice'])->name('invoice.show');
 
 Route::patch('/cart/{id}', [UmkmPreviewController::class, 'updateCartItem'])->name('cart.update');
 Route::delete('/cart/{id}', [UmkmPreviewController::class, 'removeFromCart'])->name('cart.remove');

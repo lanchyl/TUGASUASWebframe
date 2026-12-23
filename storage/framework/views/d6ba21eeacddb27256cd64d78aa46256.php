@@ -184,16 +184,6 @@
                                                 <span class="block text-xs text-stone-500">Scan & bayar pakai e-wallet / m-banking</span>
                                             </span>
                                         </label>
-                                        <label class="payment-option flex items-center gap-3 p-3.5 rounded-xl border border-stone-200 cursor-pointer hover:border-orange-200 hover:bg-orange-50/40 transition has-[:checked]:border-orange-400 has-[:checked]:bg-orange-50 has-[:checked]:ring-1 has-[:checked]:ring-orange-400">
-                                            <input type="radio" name="payment_method_choice" value="Transfer Bank" class="h-4 w-4 text-orange-600 accent-orange-600" <?php echo e(old('payment_method') === 'Transfer Bank' ? 'checked' : ''); ?>>
-                                            <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-violet-100 text-violet-700 shrink-0">
-                                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-7 9 7"/><path d="M4 10h16v9H4z"/><path d="M8 14v3M12 14v3M16 14v3"/></svg>
-                                            </span>
-                                            <span class="flex-1">
-                                                <span class="block text-sm font-semibold text-stone-800">Transfer Bank</span>
-                                                <span class="block text-xs text-stone-500">Transfer ke rekening warung</span>
-                                            </span>
-                                        </label>
                                     </div>
                                     <?php $__errorArgs = ['payment_method'];
 $__bag = $errors->getBag($__errorArgs[1] ?? 'default');

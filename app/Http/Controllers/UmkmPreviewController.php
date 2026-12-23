@@ -69,7 +69,10 @@ class UmkmPreviewController extends Controller
     public function addToCart(Request $request)
     {
         $id = (int) $request->input('menu_id');
-        $qty = max(1, (int) $request->input('qty', 1));
+        $qty = max(0, (int) $request->input('qty', 0));
+        if ($qty < 1) {
+            return back()->with('success', 'Jumlah pesanan minimal 1.');
+        }
         $menus = collect($this->getMenus())->keyBy('id');
 
         if (! $menus->has($id)) {
@@ -113,24 +116,44 @@ class UmkmPreviewController extends Controller
         }
 
         $data = $request->validate([
-            'payment_method' => ['required', 'string', 'in:Tunai,QRIS,Transfer Bank'],
+            'payment_method' => ['required', 'string', 'in:Tunai,QRIS'],
         ]);
 
         $orders = session('orders', $this->defaultOrders());
         $total = collect($cart)->sum(fn ($item) => $item['price'] * $item['qty']);
+        $code = 'ORD-'.now()->format('ymdHis').'-'.rand(10, 99);
 
-        $orders[] = [
-            'code' => 'ORD-'.rand(100, 999),
+        $order = [
+            'code' => $code,
+            'items' => array_values($cart),
             'items_count' => collect($cart)->sum('qty'),
             'total' => $total,
             'status' => 'pending',
             'payment_method' => $data['payment_method'],
+            'table' => session('table', 'A01'),
+            'created_at' => now()->format('d M Y, H:i'),
         ];
 
-        session(['orders' => $orders]);
+        $orders[] = $order;
+        session(['orders' => $orders, 'last_order' => $order]);
         session()->forget('cart');
 
-        return redirect()->route('menu.show', 'A01')->with('success', 'Pesanan berhasil dikirim! Metode pembayaran: '.$data['payment_method'].'. Terima kasih.');
+        return redirect()->route('invoice.show', $code);
+    }
+
+    public function invoice(string $code)
+    {
+        $last = session('last_order');
+        if (is_array($last) && ($last['code'] ?? null) === $code) {
+            $order = $last;
+        } else {
+            $orders = session('orders', $this->defaultOrders());
+            $order = collect($orders)->firstWhere('code', $code);
+        }
+
+        abort_unless(is_array($order), 404);
+
+        return view('umkm.invoice', compact('order'));
     }
 
     public function kasir()
