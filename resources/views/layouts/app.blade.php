@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', 'Warung Makan') - Warung Makan</title>
+    <title>@yield('title', 'Warung Sudut') - Warung Sudut</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -38,7 +38,7 @@
                     <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
                 </span>
                 <div class="leading-tight">
-                    <span class="block font-extrabold text-lg tracking-tight text-stone-900">Warung <span class="text-orange-600">Makan</span></span>
+                    <span class="block font-extrabold text-lg tracking-tight text-stone-900">Warung <span class="text-orange-600">Sudut</span></span>
                     <span class="block text-[11px] text-stone-500 -mt-0.5">Rasa rumahan, harga bersahabat</span>
                 </div>
             </a>
@@ -87,11 +87,11 @@
     <footer class="border-t border-stone-200 bg-white mt-10">
         <div class="max-w-6xl mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-stone-500">
             <div class="flex items-center gap-2">
-                <span class="font-semibold text-stone-700">Warung Makan</span>
+                <span class="font-semibold text-stone-700">Warung Sudut</span>
                 <span class="text-stone-300">&bull;</span>
                 <span>Lezat, hangat, dan bikin nagih.</span>
             </div>
-            <p>&copy; {{ date('Y') }} Warung Makan. Dibuat dengan sepenuh hati.</p>
+            <p>&copy; {{ date('Y') }} Warung Sudut. Dibuat dengan sepenuh hati.</p>
         </div>
     </footer>
 </body>

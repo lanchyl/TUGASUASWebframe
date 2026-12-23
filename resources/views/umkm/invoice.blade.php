@@ -19,7 +19,7 @@
                         <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
                     </span>
                     <div>
-                        <p class="font-extrabold text-stone-900 text-lg leading-tight">Warung Makan</p>
+                        <p class="font-extrabold text-stone-900 text-lg leading-tight">Warung Sudut</p>
                         <p class="text-sm text-stone-500">Terima kasih atas pesananmu</p>
                     </div>
                 </div>
@@ -103,7 +103,7 @@
                         <p class="text-sm text-stone-500 mt-1">Scan kode QR di bawah ini untuk menyelesaikan pembayaran.</p>
                         <div class="mt-4 inline-block bg-white p-4 rounded-2xl border border-stone-200 shadow-sm">
                             @php
-                                $qrisPayload = 'WARUNG-MAKAN|'.$order['code'].'|'.($order['total'] ?? 0);
+                                $qrisPayload = 'WARUNG-SUDUT|'.$order['code'].'|'.($order['total'] ?? 0);
                                 $qrisUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data='.urlencode($qrisPayload);
                             @endphp
                             <img src="{{ $qrisUrl }}" alt="QRIS Pembayaran {{ $order['code'] }}" class="w-52 h-52 object-contain">

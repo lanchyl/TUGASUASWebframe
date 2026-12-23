@@ -66,7 +66,7 @@
 
         {{-- Menu grid --}}
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            @foreach($menus as $menu)
+            @foreach($menus as $index => $menu)
                 @php($isAvailable = $menu['available'] ?? true)
                 @php($desc = $menu['description'] ?? 'Menu lezat pilihan warung kami, dibuat dari bahan segar berkualitas.')
                 @php($img = $menu['image'] ?? 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80')

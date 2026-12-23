@@ -22,10 +22,10 @@ class UmkmPreviewController extends Controller
                 'id' => 2,
                 'name' => 'Ayam Geprek Sambal Bawang',
                 'category' => 'Makanan',
-                'price' => 22000,
+                'price' => 20000,
                 'available' => true,
                 'description' => 'Ayam goreng tepung super renyah digeprek dengan sambal bawang pedas nampol, lengkap dengan lalapan dan nasi hangat.',
-                'image' => 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=800&q=80',
+                'image' => 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQSZPBrhkzYrJhtI8ZrjqMGbBlW3h7OHC15gJ22GXCFq_fSnKFMzYu-ljY&s=10',
             ],
             [
                 'id' => 3,
@@ -45,12 +45,39 @@ class UmkmPreviewController extends Controller
                 'description' => 'Teh melati pilihan diseduh segar dengan manis pas, disajikan dingin dengan es batu yang menyegarkan.',
                 'image' => 'https://images.unsplash.com/photo-1499638673689-79a0b5115d87?auto=format&fit=crop&w=800&q=80',
             ],
+            [
+                'id' => 5,
+                'name' => 'Es Jeruk Segar',
+                'category' => 'Minuman',
+                'price' => 8000,
+                'available' => true,
+                'description' => 'Jeruk nipis pilihan diseduh segar dengan manis pas, disajikan dingin dengan es batu yang menyegarkan.',
+                'image' => 'https://www.cookmeindonesian.com/wp-content/uploads/2021/09/es-jeruk-final2.jpg',
+            ],
+            [
+                'id' => 6,
+                'name' => 'Es Kelapa Muda',
+                'category' => 'Minuman',
+                'price' => 7000,
+                'available' => true,
+                'description' => 'Kelapa muda pilihan diseduh segar dengan manis pas, disajikan dingin dengan es batu yang menyegarkan.',
+                'image' => 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRfRxfbPvLz-vs-XTNKql-p6N6NP9n-36HDKH6XH-I7lhKz_ew-OcGixRH2&s=10',
+            ],
+            [
+                'id' => 7,
+                'name' => 'Es Matcha Latte',
+                'category' => 'Minuman',
+                'price' => 25000,
+                'available' => true,
+                'description' => 'Matcha latte pilihan diseduh segar dengan manis pas, disajikan dingin dengan es batu yang menyegarkan.',
+                'image' => 'https://iswari.s3.eu-west-3.amazonaws.com/blog/wxzaur-.jpg',
+            ],
         ];
     }
 
     private function getMenus(): array
     {
-        return session('admin_menus', $this->defaultMenus());
+        return $this->defaultMenus();
     }
 
     public function showMenu(string $table = 'A01')
@@ -187,32 +214,6 @@ class UmkmPreviewController extends Controller
         ]);
     }
 
-    public function storeDummyMenu(Request $request)
-    {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:100'],
-            'category' => ['required', 'string', 'max:50'],
-            'price' => ['required', 'integer', 'min:0'],
-        ]);
-
-        $menus = $this->getMenus();
-        $nextId = (collect($menus)->max('id') ?? 0) + 1;
-
-        $menus[] = [
-            'id' => $nextId,
-            'name' => $data['name'],
-            'category' => $data['category'],
-            'price' => $data['price'],
-            'available' => true,
-            'description' => $data['description'] ?? 'Menu lezat pilihan warung kami.',
-            'image' => $data['image'] ?? 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80',
-        ];
-
-        session(['admin_menus' => array_values($menus)]);
-
-        return back()->with('success', 'Menu dummy ditambahkan (sementara di session).');
-    }
-
     public function updateDummyMenu(Request $request, int $index)
     {
         $menus = $this->getMenus();
@@ -236,18 +237,6 @@ class UmkmPreviewController extends Controller
         session(['admin_menus' => array_values($menus)]);
 
         return back()->with('success', 'Menu berhasil diperbarui.');
-    }
-
-    public function destroyDummyMenu(int $index)
-    {
-        $menus = $this->getMenus();
-
-        if (isset($menus[$index])) {
-            unset($menus[$index]);
-            session(['admin_menus' => array_values($menus)]);
-        }
-
-        return back()->with('success', 'Menu berhasil dihapus.');
     }
 
     private function defaultOrders(): array
