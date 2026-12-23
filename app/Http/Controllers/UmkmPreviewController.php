@@ -1,0 +1,261 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+
+class UmkmPreviewController extends Controller
+{
+    private function defaultMenus(): array
+    {
+        return [
+            ['id' => 1, 'name' => 'Nasi Goreng', 'category' => 'Makanan', 'price' => 18000, 'available' => true],
+            ['id' => 2, 'name' => 'Ayam Geprek', 'category' => 'Makanan', 'price' => 22000, 'available' => true],
+            ['id' => 3, 'name' => 'Mie Goreng', 'category' => 'Makanan', 'price' => 16000, 'available' => false],
+            ['id' => 4, 'name' => 'Es Teh', 'category' => 'Minuman', 'price' => 6000, 'available' => true],
+        ];
+    }
+
+    private function getMenus(): array
+    {
+        return session('admin_menus', $this->defaultMenus());
+    }
+
+    public function showMenu(string $table = 'A01')
+    {
+        $menus = $this->getMenus();
+        $cart = session('cart', []);
+        $cartCount = collect($cart)->sum('qty');
+
+        return view('umkm.menu', [
+            'menus' => $menus,
+            'table' => $table,
+            'cartCount' => $cartCount,
+        ]);
+    }
+
+    public function addToCart(Request $request)
+    {
+        $id = (int) $request->input('menu_id');
+        $qty = max(1, (int) $request->input('qty', 1));
+        $menus = collect($this->getMenus())->keyBy('id');
+
+        if (! $menus->has($id)) {
+            return back()->with('success', 'Menu tidak ditemukan.');
+        }
+
+        $menu = $menus->get($id);
+        if (! ($menu['available'] ?? true)) {
+            return back()->with('success', $menu['name'].' sedang habis.');
+        }
+
+        $cart = session('cart', []);
+        $note = trim((string) $request->input('note', ''));
+
+        if (isset($cart[$id])) {
+            $cart[$id]['qty'] += $qty;
+            if ($note !== '') {
+                $cart[$id]['note'] = $note;
+            }
+        } else {
+            $cart[$id] = [
+                'id' => $menu['id'],
+                'name' => $menu['name'],
+                'price' => $menu['price'],
+                'qty' => $qty,
+                'note' => $note,
+            ];
+        }
+
+        session(['cart' => $cart]);
+
+        return back()->with('success', $menu['name'].' ('.$qty.'x) ditambahkan ke keranjang.');
+    }
+
+    public function checkout(Request $request)
+    {
+        $cart = session('cart', []);
+        if (empty($cart)) {
+            return back()->with('success', 'Keranjang masih kosong.');
+        }
+
+        $orders = session('orders', $this->defaultOrders());
+        $total = collect($cart)->sum(fn ($item) => $item['price'] * $item['qty']);
+
+        $orders[] = [
+            'code' => 'ORD-'.rand(100, 999),
+            'items_count' => collect($cart)->sum('qty'),
+            'total' => $total,
+            'status' => 'pending',
+        ];
+
+        session(['orders' => $orders]);
+        session()->forget('cart');
+
+        return redirect()->route('kasir.index')->with('success', 'Pesanan berhasil dikirim ke kasir.');
+    }
+
+    public function kasir()
+    {
+        $orders = session('orders', $this->defaultOrders());
+
+        return view('umkm.kasir', compact('orders'));
+    }
+
+    public function updateStatus(Request $request, int $index)
+    {
+        $orders = session('orders', $this->defaultOrders());
+        if (isset($orders[$index])) {
+            $orders[$index]['status'] = $request->input('status', 'diproses');
+            session(['orders' => $orders]);
+        }
+
+        return back()->with('success', 'Status pesanan diperbarui.');
+    }
+
+    public function rekap()
+    {
+        $orders = session('orders', $this->defaultOrders());
+        $completed = collect($orders)->where('status', 'selesai');
+        $omzet = $completed->sum('total');
+
+        return view('umkm.rekap', [
+            'orders' => $orders,
+            'completedCount' => $completed->count(),
+            'omzet' => $omzet,
+        ]);
+    }
+
+    public function storeDummyMenu(Request $request)
+    {
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'category' => ['required', 'string', 'max:50'],
+            'price' => ['required', 'integer', 'min:0'],
+        ]);
+
+        $menus = $this->getMenus();
+        $nextId = (collect($menus)->max('id') ?? 0) + 1;
+
+        $menus[] = [
+            'id' => $nextId,
+            'name' => $data['name'],
+            'category' => $data['category'],
+            'price' => $data['price'],
+            'available' => true,
+        ];
+
+        session(['admin_menus' => array_values($menus)]);
+
+        return back()->with('success', 'Menu dummy ditambahkan (sementara di session).');
+    }
+
+    public function updateDummyMenu(Request $request, int $index)
+    {
+        $menus = $this->getMenus();
+
+        if (! isset($menus[$index])) {
+            return back()->with('success', 'Menu tidak ditemukan.');
+        }
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'max:100'],
+            'category' => ['required', 'string', 'max:50'],
+            'price' => ['required', 'integer', 'min:0'],
+            'available' => ['nullable', 'boolean'],
+        ]);
+
+        $menus[$index]['name'] = $data['name'];
+        $menus[$index]['category'] = $data['category'];
+        $menus[$index]['price'] = $data['price'];
+        $menus[$index]['available'] = $request->boolean('available');
+
+        session(['admin_menus' => array_values($menus)]);
+
+        return back()->with('success', 'Menu berhasil diperbarui.');
+    }
+
+    public function destroyDummyMenu(int $index)
+    {
+        $menus = $this->getMenus();
+
+        if (isset($menus[$index])) {
+            unset($menus[$index]);
+            session(['admin_menus' => array_values($menus)]);
+        }
+
+        return back()->with('success', 'Menu berhasil dihapus.');
+    }
+
+    private function defaultOrders(): array
+    {
+        return [
+            ['code' => 'ORD-101', 'items_count' => 2, 'total' => 40000, 'status' => 'selesai'],
+            ['code' => 'ORD-102', 'items_count' => 1, 'total' => 22000, 'status' => 'diproses'],
+            ['code' => 'ORD-103', 'items_count' => 3, 'total' => 48000, 'status' => 'pending'],
+        ];
+    }
+
+    public function removeFromCart(string $id)
+    {
+        $cart = session('cart', []);
+
+        if (isset($cart[$id])) {
+            unset($cart[$id]);
+            session(['cart' => $cart]);
+        }
+
+        return back()->with('success', 'Item dihapus dari keranjang.');
+    }
+
+    public function clearCart()
+    {
+        session()->forget('cart');
+
+        return back()->with('success', 'Keranjang dikosongkan.');
+    }
+
+    public function cart()
+    {
+        $cart = session('cart', []);
+        $menus = $this->getMenus();
+        $total = collect($cart)->sum(fn ($item) => $item['price'] * $item['qty']);
+
+        return view('umkm.cart', compact('cart', 'menus', 'total'));
+    }
+
+    public function updateCartItem(Request $request, string $id)
+    {
+        $cart = session('cart', []);
+
+        if (! isset($cart[$id])) {
+            return back()->with('success', 'Item tidak ditemukan di keranjang.');
+        }
+
+        $data = $request->validate([
+            'menu_id' => ['required', 'integer'],
+            'qty' => ['required', 'integer', 'min:1', 'max:50'],
+            'note' => ['nullable', 'string', 'max:150'],
+        ]);
+
+        $menus = collect($this->getMenus())->keyBy('id');
+        if (! $menus->has($data['menu_id'])) {
+            return back()->with('success', 'Menu tidak ditemukan.');
+        }
+
+        $selectedMenu = $menus->get($data['menu_id']);
+        if (! ($selectedMenu['available'] ?? true)) {
+            return back()->with('success', $selectedMenu['name'].' sedang habis.');
+        }
+
+        $cart[$id]['id'] = $selectedMenu['id'];
+        $cart[$id]['name'] = $selectedMenu['name'];
+        $cart[$id]['price'] = $selectedMenu['price'];
+        $cart[$id]['qty'] = $data['qty'];
+        $cart[$id]['note'] = trim((string) ($data['note'] ?? ''));
+
+        session(['cart' => $cart]);
+
+        return back()->with('success', 'Pesanan di keranjang diperbarui.');
+    }
+}
