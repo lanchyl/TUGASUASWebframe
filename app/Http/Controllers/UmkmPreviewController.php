@@ -9,10 +9,42 @@ class UmkmPreviewController extends Controller
     private function defaultMenus(): array
     {
         return [
-            ['id' => 1, 'name' => 'Nasi Goreng', 'category' => 'Makanan', 'price' => 18000, 'available' => true],
-            ['id' => 2, 'name' => 'Ayam Geprek', 'category' => 'Makanan', 'price' => 22000, 'available' => true],
-            ['id' => 3, 'name' => 'Mie Goreng', 'category' => 'Makanan', 'price' => 16000, 'available' => false],
-            ['id' => 4, 'name' => 'Es Teh', 'category' => 'Minuman', 'price' => 6000, 'available' => true],
+            [
+                'id' => 1,
+                'name' => 'Nasi Goreng Spesial',
+                'category' => 'Makanan',
+                'price' => 18000,
+                'available' => true,
+                'description' => 'Nasi goreng harum dengan bumbu rempah pilihan, disajikan dengan telur mata sapi, acar segar, dan kerupuk renyah.',
+                'image' => 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?auto=format&fit=crop&w=800&q=80',
+            ],
+            [
+                'id' => 2,
+                'name' => 'Ayam Geprek Sambal Bawang',
+                'category' => 'Makanan',
+                'price' => 22000,
+                'available' => true,
+                'description' => 'Ayam goreng tepung super renyah digeprek dengan sambal bawang pedas nampol, lengkap dengan lalapan dan nasi hangat.',
+                'image' => 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=800&q=80',
+            ],
+            [
+                'id' => 3,
+                'name' => 'Mie Goreng Jawa',
+                'category' => 'Makanan',
+                'price' => 16000,
+                'available' => false,
+                'description' => 'Mie goreng gaya Jawa dengan kecap manis gurih, sayuran segar, dan potongan ayam suwir yang lezat.',
+                'image' => 'https://images.unsplash.com/photo-1612929633738-8fe44f7ec841?auto=format&fit=crop&w=800&q=80',
+            ],
+            [
+                'id' => 4,
+                'name' => 'Es Teh Manis Segar',
+                'category' => 'Minuman',
+                'price' => 6000,
+                'available' => true,
+                'description' => 'Teh melati pilihan diseduh segar dengan manis pas, disajikan dingin dengan es batu yang menyegarkan.',
+                'image' => 'https://images.unsplash.com/photo-1499638673689-79a0b5115d87?auto=format&fit=crop&w=800&q=80',
+            ],
         ];
     }
 
@@ -64,6 +96,7 @@ class UmkmPreviewController extends Controller
                 'price' => $menu['price'],
                 'qty' => $qty,
                 'note' => $note,
+                'image' => $menu['image'] ?? null,
             ];
         }
 
@@ -79,6 +112,10 @@ class UmkmPreviewController extends Controller
             return back()->with('success', 'Keranjang masih kosong.');
         }
 
+        $data = $request->validate([
+            'payment_method' => ['required', 'string', 'in:Tunai,QRIS,Transfer Bank'],
+        ]);
+
         $orders = session('orders', $this->defaultOrders());
         $total = collect($cart)->sum(fn ($item) => $item['price'] * $item['qty']);
 
@@ -87,12 +124,13 @@ class UmkmPreviewController extends Controller
             'items_count' => collect($cart)->sum('qty'),
             'total' => $total,
             'status' => 'pending',
+            'payment_method' => $data['payment_method'],
         ];
 
         session(['orders' => $orders]);
         session()->forget('cart');
 
-        return redirect()->route('kasir.index')->with('success', 'Pesanan berhasil dikirim ke kasir.');
+        return redirect()->route('menu.show', 'A01')->with('success', 'Pesanan berhasil dikirim! Metode pembayaran: '.$data['payment_method'].'. Terima kasih.');
     }
 
     public function kasir()
@@ -143,6 +181,8 @@ class UmkmPreviewController extends Controller
             'category' => $data['category'],
             'price' => $data['price'],
             'available' => true,
+            'description' => $data['description'] ?? 'Menu lezat pilihan warung kami.',
+            'image' => $data['image'] ?? 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80',
         ];
 
         session(['admin_menus' => array_values($menus)]);
@@ -253,6 +293,7 @@ class UmkmPreviewController extends Controller
         $cart[$id]['price'] = $selectedMenu['price'];
         $cart[$id]['qty'] = $data['qty'];
         $cart[$id]['note'] = trim((string) ($data['note'] ?? ''));
+        $cart[$id]['image'] = $selectedMenu['image'] ?? ($cart[$id]['image'] ?? null);
 
         session(['cart' => $cart]);
 

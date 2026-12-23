@@ -3,103 +3,179 @@
 @section('title', 'Menu')
 
 @section('content')
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-        <div>
-            <h1 class="text-2xl font-bold">Menu </h1>
-            <p class="text-sm text-stone-600">Tampilan Menu.</p>
-        </div>
-    </div>
-
-    @if(session('success'))
-        <div class="mb-4 px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm">
-            {{ session('success') }}
-        </div>
-    @endif
-
-    {{-- Filter Kategori (tanpa ubah controller) --}}
-    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-        <div class="flex items-center gap-2 text-sm" id="category-filters">
-            <button type="button" data-filter="all"
-                    class="filter-btn px-3 py-1.5 rounded-lg border bg-stone-900 text-white border-stone-900">
-                Semua
-            </button>
-            <button type="button" data-filter="Makanan"
-                    class="filter-btn px-3 py-1.5 rounded-lg border bg-white text-stone-700 border-stone-300 hover:bg-stone-50">
-                Makanan
-            </button>
-            <button type="button" data-filter="Minuman"
-                    class="filter-btn px-3 py-1.5 rounded-lg border bg-white text-stone-700 border-stone-300 hover:bg-stone-50">
-                Minuman
-            </button>
-        </div>
-
-        <a href="{{ route('cart.index') }}" class="text-sm font-medium text-orange-600 hover:underline">
-            Lihat Keranjang &rarr;
-        </a>
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        @foreach($menus as $menu)
-            @php($isAvailable = $menu['available'] ?? true)
-            <div class="menu-card bg-white rounded-xl border border-stone-200 p-4 flex flex-col justify-between gap-3"
-                 data-category="{{ $menu['category'] }}">
-                <div>
-                    <div class="flex items-center justify-between gap-2">
-                        <span class="text-xs px-2 py-0.5 rounded-full bg-stone-100 text-stone-700">{{ $menu['category'] }}</span>
-                        <span class="text-xs font-medium {{ $isAvailable ? 'text-emerald-700' : 'text-rose-600' }}">
-                            {{ $isAvailable ? 'Tersedia' : 'Habis' }}
+    {{-- Hero --}}
+    <section class="hero-pattern text-white">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 sm:py-14">
+            <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-6">
+                <div class="max-w-2xl">
+                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-orange-200 text-xs font-semibold tracking-wide uppercase mb-4">
+                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+                        Buka &bull; Siap melayani
+                    </div>
+                    <p class="text-orange-200/90 text-sm font-medium mb-1">Selamat datang di</p>
+                    <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
+                        Mau makan apa <span class="text-orange-400">hari ini?</span>
+                    </h1>
+                    <p class="mt-3 text-stone-300 text-sm sm:text-base max-w-lg">Pilih menu favoritmu, pesan langsung dari meja, dan kami siapkan dengan sepenuh hati.</p>
+                    <div class="mt-5 flex flex-wrap items-center gap-3 text-sm">
+                        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/10 text-stone-200">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-orange-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+                            Meja <span class="font-semibold text-white">{{ $table }}</span>
+                        </span>
+                        <span class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white/10 text-stone-200">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-orange-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            Pesan cepat, tanpa antre
                         </span>
                     </div>
-                    <h2 class="text-lg font-semibold mt-2">{{ $menu['name'] }}</h2>
-                    <p class="text-orange-600 font-bold mt-1">Rp {{ number_format($menu['price'], 0, ',', '.') }}</p>
                 </div>
+                <div class="hidden md:block">
+                    <div class="bg-white/10 backdrop-blur border border-white/15 rounded-2xl px-6 py-5 text-center min-w-[170px]">
+                        <p class="text-3xl font-extrabold text-white">{{ count($menus) }}</p>
+                        <p class="text-stone-300 text-sm mt-1">Pilihan menu</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="h-6 bg-stone-50 rounded-t-[1.75rem]"></div>
+    </section>
 
-                <form action="{{ route('cart.add') }}" method="POST" class="flex flex-wrap sm:flex-nowrap gap-2">
-                    @csrf
-                    <input type="hidden" name="menu_id" value="{{ $menu['id'] }}">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pb-10 -mt-1">
+        {{-- Notifikasi sukses ditampilkan sebagai popup (modal) dari layout --}}
 
-                    <div class="flex items-center border border-stone-300 rounded-lg overflow-hidden shrink-0">
-                        <button type="button" onclick="stepQty(this, -1)" @disabled(!$isAvailable)
-                                class="px-2.5 py-1.5 text-sm bg-stone-50 hover:bg-stone-100 disabled:opacity-40">-</button>
-                        <input type="number" name="qty" value="1" min="1" max="50" @disabled(!$isAvailable)
-                               class="w-12 text-center text-sm py-1.5 focus:outline-none">
-                        <button type="button" onclick="stepQty(this, 1)" @disabled(!$isAvailable)
-                                class="px-2.5 py-1.5 text-sm bg-stone-50 hover:bg-stone-100 disabled:opacity-40">+</button>
+        {{-- Filter & cart link --}}
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
+            <div>
+                <h2 class="text-xl font-bold text-stone-900">Daftar Menu</h2>
+                <p class="text-sm text-stone-500">Silakan pilih menu yang kamu suka</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2" id="category-filters">
+                <button type="button" data-filter="all"
+                        class="filter-btn px-4 py-2 rounded-full text-sm font-semibold border bg-orange-600 text-white border-orange-600 shadow-sm shadow-orange-100 transition">
+                    Semua
+                </button>
+                <button type="button" data-filter="Makanan"
+                        class="filter-btn px-4 py-2 rounded-full text-sm font-semibold border bg-white text-stone-600 border-stone-200 hover:border-orange-200 hover:text-orange-600 transition">
+                    Makanan
+                </button>
+                <button type="button" data-filter="Minuman"
+                        class="filter-btn px-4 py-2 rounded-full text-sm font-semibold border bg-white text-stone-600 border-stone-200 hover:border-orange-200 hover:text-orange-600 transition">
+                    Minuman
+                </button>
+            </div>
+        </div>
+
+        {{-- Menu grid --}}
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            @foreach($menus as $menu)
+                @php($isAvailable = $menu['available'] ?? true)
+                @php($desc = $menu['description'] ?? 'Menu lezat pilihan warung kami, dibuat dari bahan segar berkualitas.')
+                @php($img = $menu['image'] ?? 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=800&q=80')
+                <article class="menu-card group bg-white rounded-2xl border border-stone-200/80 overflow-hidden shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col {{ $isAvailable ? '' : 'opacity-90' }}"
+                         data-category="{{ $menu['category'] }}">
+                    <div class="relative overflow-hidden aspect-[4/3] bg-stone-100">
+                        <img src="{{ $img }}" alt="{{ $menu['name'] }}" loading="lazy"
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 {{ $isAvailable ? '' : 'grayscale-[30%]' }}">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/30 via-transparent to-transparent"></div>
+                        <div class="absolute top-3 left-3 flex items-center gap-2">
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/95 text-stone-700 shadow-sm backdrop-blur">
+                                {{ $menu['category'] }}
+                            </span>
+                        </div>
+                        <div class="absolute top-3 right-3">
+                            @if($isAvailable)
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500 text-white shadow-sm">
+                                    <span class="h-1.5 w-1.5 rounded-full bg-white"></span> Tersedia
+                                </span>
+                            @else
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-500 text-white shadow-sm">
+                                    Habis
+                                </span>
+                            @endif
+                        </div>
                     </div>
 
-                    <input type="text" name="note" placeholder="Catatan (opsional, misal: pedas)"
-                           @disabled(!$isAvailable)
-                           class="flex-1 min-w-0 text-sm border border-stone-300 rounded-lg px-3 py-1.5 disabled:bg-stone-50">
+                    <div class="p-4 flex flex-col flex-1">
+                        <div class="flex-1">
+                            <h3 class="text-lg font-bold text-stone-900 leading-snug">{{ $menu['name'] }}</h3>
+                            <p class="mt-1.5 text-sm text-stone-500 leading-relaxed line-clamp-2">{{ $desc }}</p>
+                        </div>
 
-                    <button type="submit" @disabled(!$isAvailable)
-                            class="px-3 py-1.5 rounded-lg text-sm font-medium shrink-0 {{ $isAvailable ? 'bg-orange-600 text-white hover:bg-orange-700' : 'bg-stone-200 text-stone-400 cursor-not-allowed' }}">
-                        + Keranjang
-                    </button>
-                </form>
-            </div>
-        @endforeach
+                        <div class="mt-4 flex items-end justify-between gap-2">
+                            <div>
+                                <p class="text-[11px] uppercase tracking-wide text-stone-400 font-semibold">Harga</p>
+                                <p class="text-xl font-extrabold text-orange-600">Rp {{ number_format($menu['price'], 0, ',', '.') }}</p>
+                            </div>
+                        </div>
+
+                        <form action="{{ route('cart.add') }}" method="POST" class="mt-4 space-y-3">
+                            @csrf
+                            <input type="hidden" name="menu_id" value="{{ $menu['id'] }}">
+
+                            <div class="flex items-center gap-2">
+                                <div class="inline-flex items-center border border-stone-200 rounded-xl overflow-hidden bg-stone-50 shrink-0">
+                                    <button type="button" onclick="stepQty(this, -1)" @disabled(!$isAvailable)
+                                            class="h-9 w-9 inline-flex items-center justify-center text-stone-600 hover:bg-stone-100 hover:text-orange-600 disabled:opacity-40 disabled:hover:bg-transparent transition">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                    </button>
+                                    <input type="number" name="qty" value="1" min="1" max="50" @disabled(!$isAvailable)
+                                           class="w-10 h-9 text-center text-sm font-semibold bg-transparent focus:outline-none [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
+                                    <button type="button" onclick="stepQty(this, 1)" @disabled(!$isAvailable)
+                                            class="h-9 w-9 inline-flex items-center justify-center text-stone-600 hover:bg-stone-100 hover:text-orange-600 disabled:opacity-40 disabled:hover:bg-transparent transition">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                                    </button>
+                                </div>
+                                <input type="text" name="note" placeholder="Catatan (opsional)"
+                                       @disabled(!$isAvailable)
+                                       class="flex-1 min-w-0 h-9 text-sm border border-stone-200 rounded-xl px-3 bg-white placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-orange-200 focus:border-orange-400 disabled:bg-stone-50 disabled:text-stone-400 transition">
+                            </div>
+
+                            <button type="submit" @disabled(!$isAvailable)
+                                    class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition {{ $isAvailable ? 'bg-orange-600 text-white hover:bg-orange-700 shadow-sm shadow-orange-200 active:scale-[0.99]' : 'bg-stone-100 text-stone-400 cursor-not-allowed border border-stone-200' }}">
+                                @if($isAvailable)
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                                    Tambah ke Keranjang
+                                @else
+                                    Sedang Habis
+                                @endif
+                            </button>
+                        </form>
+                    </div>
+                </article>
+            @endforeach
+        </div>
+
+        <p id="empty-filter" class="hidden mt-8 text-center text-stone-500 text-sm py-10">Tidak ada menu di kategori ini.</p>
     </div>
 
     <script>
         function stepQty(btn, delta) {
-            const input = btn.parentElement.querySelector('input[name="qty"]');
+            const wrap = btn.parentElement;
+            const input = wrap.querySelector('input[name="qty"]');
             const next = Math.max(1, Math.min(50, (parseInt(input.value, 10) || 1) + delta));
             input.value = next;
         }
 
-        document.querySelectorAll('.filter-btn').forEach((btn) => {
+        const filterBtns = document.querySelectorAll('.filter-btn');
+        const cards = document.querySelectorAll('.menu-card');
+        const emptyState = document.getElementById('empty-filter');
+
+        filterBtns.forEach((btn) => {
             btn.addEventListener('click', () => {
                 const filter = btn.dataset.filter;
-
-                document.querySelectorAll('.filter-btn').forEach((b) => {
-                    b.className = 'filter-btn px-3 py-1.5 rounded-lg border bg-white text-stone-700 border-stone-300 hover:bg-stone-50';
+                filterBtns.forEach((b) => {
+                    const active = b.dataset.filter === filter;
+                    b.className = 'filter-btn px-4 py-2 rounded-full text-sm font-semibold border transition ' +
+                        (active
+                            ? 'bg-orange-600 text-white border-orange-600 shadow-sm shadow-orange-100'
+                            : 'bg-white text-stone-600 border-stone-200 hover:border-orange-200 hover:text-orange-600');
                 });
-                btn.className = 'filter-btn px-3 py-1.5 rounded-lg border bg-stone-900 text-white border-stone-900';
-
-                document.querySelectorAll('.menu-card').forEach((card) => {
-                    const cat = card.dataset.category;
-                    card.classList.toggle('hidden', filter !== 'all' && cat !== filter);
+                let visible = 0;
+                cards.forEach((card) => {
+                    const show = filter === 'all' || card.dataset.category === filter;
+                    card.classList.toggle('hidden', !show);
+                    if (show) visible++;
                 });
+                emptyState.classList.toggle('hidden', visible !== 0);
             });
         });
     </script>
